@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>데이터 시각화 대시보드</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="main-layout">
+    <nav class="sidebar">
+        <div class="sidebar-title">메뉴</div>
+        <ul>
+            <li class="sidebar-item active" data-section="dashboard">대시보드</li>
+            <li class="sidebar-item" data-section="datatable">데이터 테이블</li>
+        </ul>
+    </nav>
+    <div class="content-area">
+        <div class="upload-container">
+            <label for="excelFile">엑셀/CSV 파일 업로드: </label>
+            <input type="file" id="excelFile" accept=".xlsx,.xls,.csv" />
+        </div>
+        <div class="dashboard-container" id="dashboardSection">
+            <div class="dashboard-header">
+                <input type="text" class="dashboard-search" placeholder="프로젝트명 또는 프로젝트 검색..." />
+            </div>
+            <div class="building-stats-cards">
+                <div class="building-stat-card">
+                    <div class="stat-label">총 프로젝트 수</div>
+                    <div class="stat-num">3</div>
+                </div>
+                <div class="building-stat-card">
+                    <div class="stat-label">완료된 프로젝트</div>
+                    <div class="stat-num stat-done">1</div>
+                </div>
+                <div class="building-stat-card">
+                    <div class="stat-label">작업중인 프로젝트</div>
+                    <div class="stat-num stat-progress">1</div>
+                </div>
+                <div class="building-stat-card">
+                    <div class="stat-label">미진행 프로젝트</div>
+                    <div class="stat-num stat-idle">1</div>
+                </div>
+            </div>
+            <div class="info-cards">
+                <div class="info-card">
+                    <h2>프로젝트 정보</h2>
+                    <ul>
+                        <li>프로젝트명: 예시빌딩</li>
+                        <li>주소: 서울특별시 강남구 테헤란로 123</li>
+                        <li>층수: 15층</li>
+                        <li>연면적: 12,000㎡</li>
+                        <li>준공연도: 2018년</li>
+                    </ul>
+                </div>
+                <div class="info-card">
+                    <h2>검토사항</h2>
+                    <div class="review-stats">
+                        <div class="review-stat"><span class="stat-label">총 오류</span><span class="stat-num">12</span></div>
+                        <div class="review-stat"><span class="stat-label">신규</span><span class="stat-num stat-new">3</span></div>
+                        <div class="review-stat"><span class="stat-label">진행중</span><span class="stat-num stat-progress">5</span></div>
+                        <div class="review-stat"><span class="stat-label">완료</span><span class="stat-num stat-done">4</span></div>
+                    </div>
+                    <ol>
+                        <li>전기 설비 점검 필요</li>
+                        <li>화재 안전 진단 예정(2025년 11월)</li>
+                        <li>공용 공간 리모델링 검토</li>
+                        <li>임대 계약 만료 현황 확인</li>
+                    </ol>
+                </div>
+            </div>
+            <div class="charts">
+                <div class="chart-block">
+                    <h2>프로젝트 별 이슈 리스트</h2>
+                    <canvas id="barChart" width="350" height="200"></canvas>
+                </div>
+                <div class="chart-block">
+                    <h2>건물 용도별 이슈 리스트</h2>
+                    <canvas id="donutChart" width="200" height="200"></canvas>
+                </div>
+            </div>
+            <div class="region-map-section">
+                <h2>지역별 프로젝트 분포</h2>
+                <div class="korea-map-wrapper">
+                    <svg viewBox="0 0 400 500" width="320" height="400" class="korea-map-svg">
+                        <path d="M120,60 Q100,200 200,480 Q300,200 280,60 Q200,20 120,60 Z" fill="#eaf1fb" stroke="#bfc9da" stroke-width="3"/>
+                        <circle cx="180" cy="100" r="12" fill="#4a90e2" stroke="#fff" stroke-width="3"/>
+                        <text x="180" y="95" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">2</text>
+                        <text x="180" y="120" text-anchor="middle" font-size="12" fill="#313b4c">서울</text>
+                        <circle cx="260" cy="350" r="12" fill="#43a047" stroke="#fff" stroke-width="3"/>
+                        <text x="260" y="345" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">1</text>
+                        <text x="260" y="370" text-anchor="middle" font-size="12" fill="#313b4c">부산</text>
+                        <circle cx="200" cy="250" r="12" fill="#ff9800" stroke="#fff" stroke-width="3"/>
+                        <text x="200" y="245" text-anchor="middle" font-size="13" fill="#fff" font-weight="bold">1</text>
+                        <text x="200" y="270" text-anchor="middle" font-size="12" fill="#313b4c">대전</text>
+                    </svg>
+                    <div class="map-legend">
+                        <span class="legend-dot" style="background:#4a90e2"></span> 서울
+                        <span class="legend-dot" style="background:#43a047"></span> 부산
+                        <span class="legend-dot" style="background:#ff9800"></span> 대전
+                    </div>
+                </div>
+            </div>
+            <div id="graphDetailInfo" class="graph-detail-info" style="display:none;"></div>
+        </div>
+        <div class="datatable-container" id="datatableSection" style="display:none;">
+            <h1>프로젝트 현황 상세</h1>
+            <table class="building-status-table" style="width:100%;background:#fff;border-radius:8px;overflow:hidden;">
+                <thead>
+                    <tr>
+                        <th>프로젝트명</th>
+                        <th>지역</th>
+                        <th>용도</th>
+                        <th>작업 현황</th>
+                        <th>진행률</th>
+                        <th>검토사항</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td>예시빌딩</td>
+                        <td>서울 강남구</td>
+                        <td>업무시설</td>
+                        <td>진행중</td>
+                        <td>65%</td>
+                        <td>오류검토 2건</td>
+                    </tr>
+                    <tr>
+                        <td>테스트타워</td>
+                        <td>부산 해운대구</td>
+                        <td>주거시설</td>
+                        <td>완료</td>
+                        <td>100%</td>
+                        <td>오류검토 0건</td>
+                    </tr>
+                    <tr>
+                        <td>스마트센터</td>
+                        <td>대전 유성구</td>
+                        <td>연구시설</td>
+                        <td>준비중</td>
+                        <td>10%</td>
+                        <td>오류검토 1건</td>
+                    </tr>
+                </tbody>
+            </table>
+            <h2 style="margin-top:32px;">검토 상세 데이터</h2>
+            <table id="reviewDetailTable" border="1" style="width:100%;background:#fff;border-radius:8px;overflow:hidden;">
+                <thead>
+                    <tr>
+                        <th>검토공종</th>
+                        <th>검토내용</th>
+                        <th>BIM작성기준</th>
+                    </tr>
+                </thead>
+                <tbody id="reviewDetailTableBody">
+                    <!-- 엑셀 업로드 시 JS로 데이터 삽입 -->
+                </tbody>
+            </table>
+            <table id="dataTable" border="1" style="width:100%;background:#fff;border-radius:8px;overflow:hidden;">
+                <thead></thead>
+                <tbody></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- SheetJS (xlsx) 라이브러리 CDN 추가 -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<!-- Chart.js CDN 추가 (필요시 사용) -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
